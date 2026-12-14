@@ -14,17 +14,14 @@ export default function App() {
   const [eroare, setEroare] = useState(null)
   const [seTrimite, setSeTrimite] = useState(false)
   const [cautare, setCautare] = useState('')
-  const [pagina, setPagina] = useState(1)
-  const [totalPagini, setTotalPagini] = useState(1)
 
-  // Ex. 1b + 5c – încărcarea de la server, reluată la fiecare schimbare de pagină
+  // Ex. 1b – încărcarea de la server (lab 5: tablou simplu, fără paginare)
   useEffect(() => {
     async function incarca() {
       try {
         setIncarcare(true)
-        const rezultat = await getDestinatii(pagina)
-        setDestinatii(rezultat.data)
-        setTotalPagini(rezultat.pages)
+        const rezultat = await getDestinatii()
+        setDestinatii(rezultat)
         setEroare(null)
       } catch (error) {
         setEroare(error.message)
@@ -34,7 +31,7 @@ export default function App() {
     }
 
     incarca()
-  }, [pagina])
+  }, [])
 
   // Ex. 1c – modificarea pleacă întâi la server, apoi se pune în stare răspunsul
   async function handleToggle(id) {
@@ -90,8 +87,6 @@ export default function App() {
   return (
     <main>
       <h1>City Explorer</h1>
-      {/* Ex. 4 – montat temporar */}
-      {/* <PanouStatistici /> */}
       <Rezumat
         total={destinatii.length}
         nevizitate={nevizitate.length}
@@ -99,6 +94,7 @@ export default function App() {
       />
       <FormularDestinatie onAdd={handleAdd} seTrimite={seTrimite} />
       <Cautare valoare={cautare} onChange={setCautare} />
+      <PanouStatistici />
 
       {/* Ex. 3c – aplicație goală vs. căutare fără rezultate */}
       {destinatii.length === 0 ? (
@@ -109,26 +105,6 @@ export default function App() {
         <ListaDestinatii destinatii={afisate} onToggle={handleToggle} />
       )}
 
-      {/* Ex. 5c – paginarea */}
-      {totalPagini > 1 && (
-        <div className="paginare">
-          <button
-            type="button"
-            disabled={pagina === 1 || incarcare}
-            onClick={() => setPagina((p) => p - 1)}
-          >
-            Înapoi
-          </button>
-          <span>pagina {pagina} din {totalPagini}</span>
-          <button
-            type="button"
-            disabled={pagina === totalPagini || incarcare}
-            onClick={() => setPagina((p) => p + 1)}
-          >
-            Înainte
-          </button>
-        </div>
-      )}
     </main>
   )
 }
